@@ -1,2 +1,13 @@
-git add auth/login.php auth/logout.php
-git commit -m "feat(auth): implement login and logout"
+<?php
+require_once __DIR__ . '/../includes/functions.php';
+
+$_SESSION = [];
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+}
+session_destroy();
+
+session_start();
+set_flash('info', 'Vous avez été déconnecté.');
+redirect('/auth/login.php');
