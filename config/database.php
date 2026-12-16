@@ -1,5 +1,5 @@
 <?php
-$host = 'localhost';
+$host = '127.0.0.1';
 $dbname = 'ebook_manager';
 $username = 'root';
 $password = ''; 

@@ -14,8 +14,8 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS genres (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL UNIQUE,
-    description TEXT NULL
+    nom VARCHAR(100) NOT NULL UNIQUE,
+    couleur VARCHAR(7) NOT NULL DEFAULT '#1f4e78'
 );
 
 CREATE TABLE IF NOT EXISTS books (
@@ -34,9 +34,9 @@ CREATE TABLE IF NOT EXISTS books (
     FOREIGN KEY (genre_id) REFERENCES genres(id) ON DELETE SET NULL
 );
 
-INSERT IGNORE INTO genres (name) VALUES
-('Roman'),
-('Science-fiction'),
-('Histoire'),
-('Développement personnel'),
-('Informatique');
+INSERT IGNORE INTO genres (nom, couleur) VALUES
+('Roman', '#1f4e78'),
+('Science-fiction', '#1f4e78'),
+('Histoire', '#1f4e78'),
+('Développement personnel', '#1f4e78'),
+('Informatique', '#1f4e78');

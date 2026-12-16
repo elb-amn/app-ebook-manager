@@ -39,10 +39,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $insert = $pdo->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
             $insert->execute([$username, $email, $hashed]);
 
-            $_SESSION['user_id'] = (int) $pdo->lastInsertId();
-            $_SESSION['username'] = $username;
-            set_flash('success', 'Compte créé avec succès !');
-            redirect('/auth/profile.php');
+            set_flash(
+                'success',
+                'Compte créé avec succès ! Connectez-vous pour continuer.'
+            );
+
+            redirect('/auth/login.php');
         }
     }
 }

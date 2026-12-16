@@ -48,56 +48,128 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 $flash = get_flash();
+$flashClass = 'alert-info';
+
+if ($flash) {
+    $flashClass = $flash['type'] === 'success'
+        ? 'alert-success'
+        : 'alert-danger';
+}
+
+$pageTitle = 'Mon profil - E-Book Manager';
+
+require_once __DIR__ . '/../includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon Profil - EBook Manager</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-<div class="container mt-5" style="max-width: 540px;">
-    <div class="card shadow-sm">
-        <div class="card-body p-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h2 class="mb-0">Mon profil</h2>
-                <a href="logout.php" class="btn btn-outline-danger btn-sm">Déconnexion</a>
-            </div>
-            <p class="text-muted small">Membre depuis le <?= e($user['created_at']) ?></p>
 
-            <?php if ($flash): ?>
-                <div class="alert alert-<?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
-            <?php endif; ?>
-
-            <?php if (!empty($errors)): ?>
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        <?php foreach ($errors as $err): ?>
-                            <li><?= e($err) ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
-            <?php endif; ?>
-
-            <form method="post">
-                <div class="mb-3">
-                    <label class="form-label">Nom d'utilisateur</label>
-                    <input type="text" name="username" class="form-control" value="<?= e($user['username']) ?>" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Adresse e-mail</label>
-                    <input type="email" name="email" class="form-control" value="<?= e($user['email']) ?>" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Nouveau mot de passe (optionnel)</label>
-                    <input type="password" name="new_password" class="form-control" placeholder="Laisser vide pour ne pas changer">
-                </div>
-                <button type="submit" class="btn btn-primary w-100">Enregistrer les modifications</button>
-            </form>
+<section class="container">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Mon profil</h1>
+            <p class="page-subtitle">
+                Gérez vos informations personnelles et votre compte.
+            </p>
         </div>
+
+        <a
+            href="/claud_project_final/app-ebook-manager/auth/logout.php"
+            class="btn btn-danger"
+        >
+            Déconnexion
+        </a>
     </div>
-</div>
-</body>
-</html>
+
+    <?php if ($flash): ?>
+        <div class="alert <?= e($flashClass) ?>">
+            <?= e($flash['message']) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($errors)): ?>
+        <div class="alert alert-danger">
+            <ul>
+                <?php foreach ($errors as $err): ?>
+                    <li><?= e($err) ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <div class="card-grid profile-layout">
+        <article class="card profile-summary">
+            <div class="profile-avatar">
+                <?= e(strtoupper(substr($user['username'], 0, 1))) ?>
+            </div>
+
+            <h2><?= e($user['username']) ?></h2>
+            <p class="page-subtitle"><?= e($user['email']) ?></p>
+
+            <div class="profile-meta">
+                <span>Compte créé le</span>
+                <strong><?= e($user['created_at']) ?></strong>
+            </div>
+
+            <a href="/claud_project_final/app-ebook-manager/index.php" class="btn btn-secondary">
+                Retour au dashboard
+            </a>
+        </article>
+
+        <article class="card">
+            <h2>Modifier mes informations</h2>
+            <p class="page-subtitle">
+                Les champs marqués sont nécessaires pour enregistrer les changements.
+            </p>
+
+            <form method="post" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        Nom d'utilisateur
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        class="form-control"
+                        value="<?= e($user['username']) ?>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        Adresse e-mail
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-control"
+                        value="<?= e($user['email']) ?>"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="new_password" class="form-label">
+                        Nouveau mot de passe
+                    </label>
+
+                    <input
+                        type="password"
+                        id="new_password"
+                        name="new_password"
+                        class="form-control"
+                        placeholder="Laisser vide pour ne pas changer"
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Enregistrer les modifications
+                </button>
+            </form>
+        </article>
+    </div>
+</section>
+
+<?php require_once __DIR__ . '/../includes/footer.php'; ?>

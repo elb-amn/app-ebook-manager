@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['user_id'] = (int) $user['id'];
         $_SESSION['username'] = $user['username'];
         set_flash('success', 'Connexion réussie !');
-        redirect('/auth/profile.php'); // À changer vers /index.php quand il sera prêt
+        redirect('/index.php');
     } else {
         $error = "Identifiants incorrects.";
     }
