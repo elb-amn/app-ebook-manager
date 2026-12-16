@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Adaptez ce chemin si le dossier dans htdocs/www porte un autre nom
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/application-ebook-manager');
+    define('BASE_URL', '/claud_project_final/app-ebook-manager');
 }
 
 // Échappement HTML contre les failles XSS
