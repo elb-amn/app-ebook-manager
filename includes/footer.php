@@ -1,4 +1,3 @@
-
 </main>
 
 <footer class="site-footer">
@@ -9,6 +8,8 @@
         </p>
     </div>
 </footer>
+
+<script src="/claud_project_final/app-ebook-manager/assets/js/main.js"></script>
 
 </body>
 </html>
