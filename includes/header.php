@@ -20,7 +20,7 @@ $userName = $_SESSION['username']
 
     <title><?= htmlspecialchars($pageTitle ?? 'App E-Book Manager') ?></title>
 
-    <link rel="stylesheet" href="/claud_project_final/app-ebook-manager/assets/css/style.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URL) ?>/assets/css/style.css">
 </head>
 <body>
 
@@ -28,7 +28,7 @@ $userName = $_SESSION['username']
     <div class="container">
         <nav class="navbar">
             <a
-                href="/claud_project_final/app-ebook-manager/index.php"
+                href="<?= htmlspecialchars(BASE_URL) ?>/index.php"
                 class="logo"
                 aria-label="Accueil E-Book Manager"
             >
@@ -39,49 +39,49 @@ $userName = $_SESSION['username']
             <ul class="nav-links">
                 <?php if ($isLoggedIn): ?>
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/index.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/index.php">
                             Dashboard
                         </a>
                     </li>
 
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/books/list.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/books/list.php">
                             Mes livres
                         </a>
                     </li>
 
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/books/add.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/books/add.php">
                             Ajouter un livre
                         </a>
                     </li>
 
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/genres/manage.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/genres/manage.php">
                             Genres
                         </a>
                     </li>
 
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/auth/profile.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/auth/profile.php">
                             <?= htmlspecialchars($userName) ?>
                         </a>
                     </li>
 
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/auth/logout.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/auth/logout.php">
                             Déconnexion
                         </a>
                     </li>
                 <?php else: ?>
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/auth/login.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/auth/login.php">
                             Connexion
                         </a>
                     </li>
 
                     <li>
-                        <a href="/claud_project_final/app-ebook-manager/auth/register.php">
+                        <a href="<?= htmlspecialchars(BASE_URL) ?>/auth/register.php">
                             Inscription
                         </a>
                     </li>

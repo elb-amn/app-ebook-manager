@@ -24,10 +24,11 @@ Application web PHP permettant de gérer une bibliothèque personnelle de livres
 
 ## Installation
 
-1. Placer le projet dans :
+1. Placer le projet dans l'un des emplacements suivants :
 
 ```text
 C:\xampp\htdocs\claud_project_final\app-ebook-manager
+C:\xampp\htdocs\app-ebook-manager
 ```
 
 2. Démarrer Apache et MySQL depuis XAMPP.
@@ -44,9 +45,14 @@ http://localhost/phpmyadmin
 
 ## Accès à l'application
 
+Selon l'emplacement choisi :
+
 ```text
 http://localhost/claud_project_final/app-ebook-manager/
+http://localhost/app-ebook-manager/
 ```
+
+Les liens internes sont détectés automatiquement dans les deux cas.
 
 ## Pages principales
 
