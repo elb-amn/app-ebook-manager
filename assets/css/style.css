@@ -52,6 +52,9 @@ textarea {
     background: var(--secondary-color);
     color: #ffffff;
     box-shadow: var(--shadow);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
 .navbar {
@@ -88,6 +91,7 @@ textarea {
 /* Main content */
 
 .main-content {
+    min-height: calc(100vh - 168px);
     padding: 40px 0;
 }
 
@@ -123,6 +127,12 @@ textarea {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
+}
+
+.card h2 {
+    color: var(--secondary-color);
+    font-size: 1.25rem;
+    margin-bottom: 8px;
 }
 
 .stat-card {
@@ -255,6 +265,14 @@ textarea {
     font-size: 0.9rem;
 }
 
+.table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #f8fafc;
+}
+
 /* Alerts */
 
 .alert {
@@ -288,6 +306,10 @@ textarea {
     text-align: center;
 }
 
+.btn + .btn {
+    margin-left: 8px;
+}
+
 /* Responsive */
 
 @media (max-width: 800px) {
@@ -300,6 +322,14 @@ textarea {
     .nav-links {
         flex-wrap: wrap;
         gap: 12px;
+    }
+
+    .main-content {
+        padding: 28px 0;
+    }
+
+    .card {
+        padding: 18px;
     }
 
     .card-grid {
