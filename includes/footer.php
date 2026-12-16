@@ -9,7 +9,7 @@
     </div>
 </footer>
 
-<script src="/claud_project_final/app-ebook-manager/assets/js/main.js"></script>
+<script src="<?= htmlspecialchars(BASE_URL) ?>/assets/js/main.js"></script>
 
 </body>
 </html>

@@ -71,7 +71,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <a
-            href="/claud_project_final/app-ebook-manager/auth/logout.php"
+            href="<?= e(BASE_URL . '/auth/logout.php') ?>"
             class="btn btn-danger"
         >
             Déconnexion
@@ -108,7 +108,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <strong><?= e($user['created_at']) ?></strong>
             </div>
 
-            <a href="/claud_project_final/app-ebook-manager/index.php" class="btn btn-secondary">
+            <a href="<?= e(BASE_URL . '/index.php') ?>" class="btn btn-secondary">
                 Retour au dashboard
             </a>
         </article>

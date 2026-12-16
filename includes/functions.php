@@ -3,9 +3,17 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Adaptez ce chemin si le dossier dans htdocs/www porte un autre nom
+// Détecter automatiquement le chemin du projet dans le serveur local.
 if (!defined('BASE_URL')) {
-    define('BASE_URL', '/claud_project_final/app-ebook-manager');
+    $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    $projectMarker = '/app-ebook-manager';
+    $projectPosition = strpos($scriptPath, $projectMarker);
+
+    $baseUrl = $projectPosition === false
+        ? $projectMarker
+        : substr($scriptPath, 0, $projectPosition) . $projectMarker;
+
+    define('BASE_URL', rtrim($baseUrl, '/'));
 }
 
 // Échappement HTML contre les failles XSS
