@@ -100,7 +100,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
     <?php endif; ?>
 
-    <div class="card-grid">
+    <div class="card-grid genres-layout">
         <div class="card">
             <h2>Ajouter un genre</h2>
             <p class="page-subtitle">

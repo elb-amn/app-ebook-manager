@@ -27,8 +27,13 @@ $userName = $_SESSION['username']
 <header class="site-header">
     <div class="container">
         <nav class="navbar">
-            <a href="/claud_project_final/app-ebook-manager/index.php" class="logo">
-                E-Book Manager
+            <a
+                href="/claud_project_final/app-ebook-manager/index.php"
+                class="logo"
+                aria-label="Accueil E-Book Manager"
+            >
+                <span class="logo-mark">📚</span>
+                <span>E-Book Manager</span>
             </a>
 
             <ul class="nav-links">
