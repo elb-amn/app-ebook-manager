@@ -1,1 +1,28 @@
 
+# Fichiers de configuration sensibles
+.env
+.env.*
+
+# Dépendances
+/vendor/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+*.temp
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environnement de développement
+.idea/
+.vscode/
+
+# Fichiers générés par PHP
+.phpunit.result.cache
+
+# Fichiers uploadés par les utilisateurs
+/uploads/*
+!/uploads/.gitkeep
