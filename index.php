@@ -3,7 +3,19 @@
 $pageTitle = 'Dashboard - E-Book Manager';
 
 require_once __DIR__ . '/includes/auth_check.php';
+require_once __DIR__ . '/includes/book_helpers.php';
+require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/header.php';
+
+$userId = (int) $_SESSION['user_id'];
+$stmt = $pdo->prepare("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'COMPLETED'), 0) AS completed, COALESCE(SUM(is_favorite = 1), 0) AS favorites FROM books WHERE user_id = ?");
+$stmt->execute([$userId]);
+$stats = $stmt->fetch();
+$stmt = $pdo->prepare("SELECT b.title, b.author, b.status, g.nom AS genre_nom FROM books b LEFT JOIN genres g ON g.id = b.genre_id WHERE b.user_id = ? ORDER BY b.created_at DESC, b.id DESC LIMIT 5");
+$stmt->execute([$userId]);
+$recentBooks = $stmt->fetchAll();
+$hour = (int) date('G');
+$greeting = $hour < 12 ? 'Bonjour' : ($hour < 18 ? 'Bon après-midi' : 'Bonsoir');
 ?>
 
 <section class="container">
@@ -11,7 +23,7 @@ require_once __DIR__ . '/includes/header.php';
         <div>
             <h1 class="page-title">Tableau de bord</h1>
             <p class="page-subtitle">
-                Bienvenue dans votre espace E-Book Manager.
+                <?= e($greeting) ?>, <?= e($_SESSION['username'] ?? 'lecteur') ?>. Voici votre bibliothèque en un coup d’œil.
             </p>
         </div>
 
@@ -24,7 +36,7 @@ require_once __DIR__ . '/includes/header.php';
         <article class="card stat-card">
             <div>
                 <h3>Total des livres</h3>
-                <strong>0</strong>
+                <strong><?= (int) $stats['total'] ?></strong>
             </div>
 
             <div class="stat-icon">📚</div>
@@ -33,7 +45,7 @@ require_once __DIR__ . '/includes/header.php';
         <article class="card stat-card">
             <div>
                 <h3>Livres terminés</h3>
-                <strong>0</strong>
+                <strong><?= (int) $stats['completed'] ?></strong>
             </div>
 
             <div class="stat-icon">✅</div>
@@ -42,7 +54,7 @@ require_once __DIR__ . '/includes/header.php';
         <article class="card stat-card">
             <div>
                 <h3>Favoris</h3>
-                <strong>0</strong>
+                <strong><?= (int) $stats['favorites'] ?></strong>
             </div>
 
             <div class="stat-icon">⭐</div>
@@ -75,11 +87,16 @@ require_once __DIR__ . '/includes/header.php';
                 </thead>
 
                 <tbody>
-                    <tr>
-                        <td colspan="4">
-                            Aucun livre disponible pour le moment.
-                        </td>
-                    </tr>
+                    <?php if (empty($recentBooks)): ?>
+                        <tr><td colspan="4">Aucun livre disponible pour le moment.</td></tr>
+                    <?php else: foreach ($recentBooks as $book): ?>
+                        <tr>
+                            <td><?= e($book['title']) ?></td>
+                            <td><?= e($book['author']) ?></td>
+                            <td><?= e($book['genre_nom'] ?? 'Sans genre') ?></td>
+                            <td><?= e(book_status_label($book['status'])) ?></td>
+                        </tr>
+                    <?php endforeach; endif; ?>
                 </tbody>
             </table>
         </div>
