@@ -36,16 +36,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderPage = async (number, target = pages) => {
         const page = await pdf.getPage(number);
         const viewport = page.getViewport({scale});
+        const outputScale = window.devicePixelRatio || 1;
         const wrapper = document.createElement('article');
         wrapper.className = 'pdf-page';
         wrapper.dataset.page = number;
         const canvas = document.createElement('canvas');
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
+        canvas.width = Math.ceil(viewport.width * outputScale);
+        canvas.height = Math.ceil(viewport.height * outputScale);
+        canvas.style.width = Math.ceil(viewport.width) + 'px';
+        canvas.style.height = Math.ceil(viewport.height) + 'px';
         canvas.setAttribute('aria-label', 'Page ' + number);
         wrapper.appendChild(canvas);
         target.appendChild(wrapper);
-        await page.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
+        await page.render({
+            canvasContext: canvas.getContext('2d', {alpha: false}),
+            viewport,
+            transform: outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null
+        }).promise;
         return wrapper;
     };
     const renderPreview = async () => {
@@ -53,9 +60,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!previewCanvas || !pdf) return;
         const page = await pdf.getPage(1);
         const viewport = page.getViewport({scale: .26});
-        previewCanvas.width = viewport.width;
-        previewCanvas.height = viewport.height;
-        await page.render({canvasContext: previewCanvas.getContext('2d'), viewport}).promise;
+        const outputScale = window.devicePixelRatio || 1;
+        previewCanvas.width = Math.ceil(viewport.width * outputScale);
+        previewCanvas.height = Math.ceil(viewport.height * outputScale);
+        previewCanvas.style.width = Math.ceil(viewport.width) + 'px';
+        previewCanvas.style.height = Math.ceil(viewport.height) + 'px';
+        await page.render({
+            canvasContext: previewCanvas.getContext('2d', {alpha: false}),
+            viewport,
+            transform: outputScale !== 1 ? [outputScale, 0, 0, outputScale, 0, 0] : null
+        }).promise;
     };
     const renderDocument = async () => {
         pages.replaceChildren();
