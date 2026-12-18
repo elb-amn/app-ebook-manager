@@ -176,7 +176,7 @@ require_once __DIR__ . '/../includes/header.php';
 
         <a href="<?= e($buildUrl(['fav' => $favoritesOnly ? '' : '1', 'page' => ''])) ?>"
            class="chip <?= $favoritesOnly ? 'active' : '' ?>">
-            ⭐ Favoris <span><?= (int) $counts['favorites'] ?></span>
+            Favoris <span><?= (int) $counts['favorites'] ?></span>
         </a>
     </div>
 

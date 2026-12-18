@@ -22,6 +22,7 @@ $userInitials = strtoupper(substr(trim($userName), 0, 1));
     <title><?= htmlspecialchars($pageTitle ?? 'App E-Book Manager') ?></title>
 
     <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URL) ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars(BASE_URL) ?>/assets/css/components.css">
     <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem('ebook-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}})();</script>
 </head>
 <body>
