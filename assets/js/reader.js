@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         canvas.style.width = Math.ceil(viewport.width) + 'px';
         canvas.style.height = Math.ceil(viewport.height) + 'px';
         wrapper.style.maxWidth = '100%';
+        wrapper.style.width = '100%';
         wrapper.style.overflow = 'hidden';
         canvas.style.maxWidth = '100%';
         canvas.style.height = 'auto';

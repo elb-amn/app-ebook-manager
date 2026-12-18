@@ -92,7 +92,7 @@ $readerFileUrl = 'download.php?id=' . (int) $bookId;
                 </div>
             </header>
             <aside class="pdf-thumbnails" id="pdf-thumbnails" aria-label="Miniatures des pages"></aside>
-            <main class="pdf-stage" id="pdf-stage"><div class="pdf-loading" id="pdf-loading"><span class="loading-ring"></span><p>Préparation de votre espace de lecture…</p></div><div class="pdf-pages" id="pdf-pages"></div></main>
+            <main class="pdf-stage" id="pdf-stage" style="overflow-y:auto;overflow-x:hidden;"><div class="pdf-loading" id="pdf-loading"><span class="loading-ring"></span><p>Préparation de votre espace de lecture…</p></div><div class="pdf-pages" id="pdf-pages"></div></main>
             <footer class="pdf-mobile-tools"><button type="button" id="mobile-prev">←</button><span id="mobile-page">1 / —</span><button type="button" id="mobile-next">→</button></footer>
         </div>
     <?php elseif ($book['file_format'] === 'TXT'): ?>
