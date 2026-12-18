@@ -79,8 +79,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderDocument = async () => {
         pages.replaceChildren();
         thumbs.replaceChildren();
+        await renderPage(currentPage);
+        loading.hidden = true;
+        updateProgress();
+
+        // Afficher immédiatement la page courante, puis préparer les autres
+        // pages progressivement pour éviter un écran de chargement bloqué.
         for (let number = 1; number <= pdf.numPages; number++) {
+            if (number === currentPage) continue;
+            await new Promise(requestAnimationFrame);
             await renderPage(number);
+        }
+        for (let number = 1; number <= pdf.numPages; number++) {
             const thumbnail = document.createElement('button');
             thumbnail.type = 'button';
             thumbnail.className = 'pdf-thumbnail';
@@ -88,8 +98,6 @@ document.addEventListener('DOMContentLoaded', () => {
             thumbnail.addEventListener('click', () => goTo(number));
             thumbs.appendChild(thumbnail);
         }
-        loading.hidden = true;
-        updateProgress();
     };
     const openReader = async () => {
         overlay.classList.add('is-open');
@@ -97,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = 'hidden';
         if (!pdf) {
             try {
+                scale = 1;
+                zoomLabel.textContent = '100%';
                 pdf = await pdfjsLib.getDocument(window.PDF_READER_URL).promise;
                 pageCount.textContent = pdf.numPages;
                 await renderPreview();
