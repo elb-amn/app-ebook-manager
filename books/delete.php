@@ -18,6 +18,9 @@ if (!$book) {
 try {
     $stmt = $pdo->prepare('DELETE FROM books WHERE id = ? AND user_id = ?');
     $stmt->execute([$bookId, $userId]);
+    if ($stmt->rowCount() > 0) {
+        delete_book_file($book['file_path'] ?? null);
+    }
 
     set_flash('success', 'Le livre « ' . $book['title'] . ' » a été supprimé.');
 } catch (PDOException $e) {

@@ -15,8 +15,9 @@ if (!isset($formData, $genres, $formAction, $submitLabel, $cancelUrl)) {
 }
 ?>
 
-<form method="post" action="<?= e($formAction) ?>" class="book-form">
+<form method="post" action="<?= e($formAction) ?>" class="book-form" enctype="multipart/form-data">
     <?= csrf_field() ?>
+    <input type="hidden" name="file_format" value="<?= e($formData['file_format'] ?? 'PDF') ?>">
 
     <?php if (!empty($bookId)): ?>
         <input type="hidden" name="id" value="<?= (int) $bookId ?>">
@@ -66,19 +67,6 @@ if (!isset($formData, $genres, $formAction, $submitLabel, $cancelUrl)) {
             </select>
         </div>
 
-        <div class="form-group">
-            <label for="file_format" class="form-label">Format du fichier</label>
-            <select id="file_format" name="file_format" class="form-control">
-                <?php foreach (BOOK_FORMATS as $value => $label): ?>
-                    <option
-                        value="<?= e($value) ?>"
-                        <?= $formData['file_format'] === $value ? 'selected' : '' ?>
-                    >
-                        <?= e($label) ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
 
         <div class="form-group">
             <label for="status" class="form-label">Statut de lecture</label>
@@ -93,6 +81,21 @@ if (!isset($formData, $genres, $formAction, $submitLabel, $cancelUrl)) {
                 <?php endforeach; ?>
             </select>
         </div>
+    </div>
+
+    <div class="form-group upload-field">
+        <label for="book_file" class="form-label">Fichier du livre</label>
+        <input
+            type="file"
+            id="book_file"
+            name="book_file"
+            class="form-control"
+            accept=".pdf,.epub,.txt,.mobi,application/pdf,application/epub+zip,text/plain,application/x-mobipocket-ebook"
+        >
+        <small class="form-help">Formats acceptés : PDF, EPUB, TXT et MOBI. Taille maximale : 20 Mo.</small>
+        <?php if (!empty($currentBookFile)): ?>
+            <p class="form-help">Fichier actuel : <?= e($currentBookFile) ?>. Laissez vide pour le conserver.</p>
+        <?php endif; ?>
     </div>
 
     <div class="form-group">

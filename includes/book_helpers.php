@@ -15,6 +15,7 @@ const BOOK_FORMATS = [
     'PDF'   => 'PDF',
     'EPUB'  => 'EPUB',
     'MOBI'  => 'MOBI',
+    'TXT'   => 'TXT',
     'OTHER' => 'Autre',
 ];
 
@@ -260,4 +261,147 @@ function validate_book_input(array $input, array $genres): array
     ];
 
     return [$errors, $data];
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Importation et stockage local des fichiers de livres                */
+/* ------------------------------------------------------------------ */
+
+const BOOK_UPLOAD_MAX_BYTES = 20 * 1024 * 1024; // 20 Mo
+const BOOK_ALLOWED_EXTENSIONS = ['pdf', 'epub', 'txt', 'mobi'];
+
+function book_upload_directory(): string
+{
+    return dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'books';
+}
+
+/**
+ * Valide et stocke un fichier téléversé. Retourne les métadonnées à enregistrer.
+ * Le fichier est conservé sous un nom aléatoire, jamais sous son nom d'origine.
+ */
+function store_book_upload(?array $upload): ?array
+{
+    if (!$upload || !isset($upload['error']) || $upload['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    if ($upload['error'] !== UPLOAD_ERR_OK) {
+        $messages = [
+            UPLOAD_ERR_INI_SIZE => 'Le fichier dépasse la limite autorisée par PHP.',
+            UPLOAD_ERR_FORM_SIZE => 'Le fichier dépasse la taille maximale du formulaire.',
+            UPLOAD_ERR_PARTIAL => 'Le fichier a été envoyé partiellement.',
+            UPLOAD_ERR_NO_TMP_DIR => 'Le dossier temporaire PHP est introuvable.',
+            UPLOAD_ERR_CANT_WRITE => 'Impossible d’écrire le fichier sur le serveur.',
+            UPLOAD_ERR_EXTENSION => 'Une extension PHP a interrompu l’envoi.',
+        ];
+        throw new RuntimeException($messages[$upload['error']] ?? 'Erreur pendant l’envoi du fichier.');
+    }
+
+    if (!isset($upload['tmp_name'], $upload['name'], $upload['size'])
+        || !is_uploaded_file($upload['tmp_name'])) {
+        throw new RuntimeException('Le fichier envoyé n’est pas valide.');
+    }
+
+    if ((int) $upload['size'] <= 0 || (int) $upload['size'] > BOOK_UPLOAD_MAX_BYTES) {
+        throw new RuntimeException('Le fichier doit avoir une taille comprise entre 1 octet et 20 Mo.');
+    }
+
+    $originalName = basename(str_replace('\\', '/', (string) $upload['name']));
+    $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    if (!in_array($extension, BOOK_ALLOWED_EXTENSIONS, true)) {
+        throw new RuntimeException('Format non autorisé. Formats acceptés : PDF, EPUB, TXT et MOBI.');
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = $finfo->file($upload['tmp_name']) ?: 'application/octet-stream';
+    $head = file_get_contents($upload['tmp_name'], false, null, 0, 4096);
+    $format = strtoupper($extension);
+
+    $valid = false;
+    if ($extension === 'pdf') {
+        $valid = is_string($head) && str_starts_with($head, '%PDF-');
+        $mime = 'application/pdf';
+    } elseif ($extension === 'epub') {
+        // Un EPUB est une archive ZIP ; epub.js vérifiera ensuite sa structure.
+        $valid = is_string($head) && str_starts_with($head, "PK\x03\x04");
+        $mime = 'application/epub+zip';
+    } elseif ($extension === 'mobi') {
+        // Les fichiers MOBI sont des bases Palm : le marqueur peut être décalé
+        // selon les enregistrements. On recherche BOOKMOBI dans l'en-tête initial.
+        $mobiHead = file_get_contents($upload['tmp_name'], false, null, 0, 1024 * 1024);
+        $valid = is_string($mobiHead) && strpos($mobiHead, 'BOOKMOBI') !== false;
+        $mime = 'application/x-mobipocket-ebook';
+    } elseif ($extension === 'txt') {
+        $valid = is_string($head) && strpos($head, "\0") === false;
+        $mime = 'text/plain';
+    }
+
+    if (!$valid) {
+        throw new RuntimeException('Le contenu du fichier ne correspond pas à son extension.');
+    }
+
+    $directory = book_upload_directory();
+    if (!is_dir($directory) && !mkdir($directory, 0750, true) && !is_dir($directory)) {
+        throw new RuntimeException('Impossible de créer le dossier de stockage des livres.');
+    }
+
+    $storedName = bin2hex(random_bytes(24)) . '.' . $extension;
+    $destination = $directory . DIRECTORY_SEPARATOR . $storedName;
+    if (!move_uploaded_file($upload['tmp_name'], $destination)) {
+        throw new RuntimeException('Impossible de déplacer le fichier vers le stockage.');
+    }
+
+    @chmod($destination, 0640);
+
+    return [
+        'file_path' => 'uploads/books/' . $storedName,
+        'original_filename' => mb_substr_safe($originalName, 255),
+        'mime_type' => $mime,
+        'file_size' => (int) $upload['size'],
+        'file_format' => $format,
+    ];
+}
+
+function mb_substr_safe(string $value, int $length): string
+{
+    return function_exists('mb_substr')
+        ? mb_substr($value, 0, $length, 'UTF-8')
+        : substr($value, 0, $length);
+}
+
+/** Supprime uniquement un fichier généré dans uploads/books/. */
+function delete_book_file(?string $relativePath): void
+{
+    if (!$relativePath || !preg_match('#^uploads/books/[a-f0-9]{48}\\.(pdf|epub|txt|mobi)$#i', $relativePath)) {
+        return;
+    }
+    $path = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+    if (is_file($path)) {
+        @unlink($path);
+    }
+}
+
+function book_file_absolute_path(array $book): ?string
+{
+    $relative = $book['file_path'] ?? '';
+    if (!is_string($relative) || !preg_match('#^uploads/books/[a-f0-9]{48}\\.(pdf|epub|txt|mobi)$#i', $relative)) {
+        return null;
+    }
+    $base = realpath(book_upload_directory());
+    $path = realpath(dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative));
+    if (!$base || !$path || !str_starts_with($path, $base . DIRECTORY_SEPARATOR) || !is_file($path)) {
+        return null;
+    }
+    return $path;
+}
+
+function book_file_size_label(?int $bytes): string
+{
+    if (!$bytes || $bytes < 0) return '—';
+    $units = ['o', 'Ko', 'Mo', 'Go'];
+    $size = (float) $bytes;
+    $unit = 0;
+    while ($size >= 1024 && $unit < count($units) - 1) { $size /= 1024; $unit++; }
+    return number_format($size, $unit === 0 ? 0 : 1, ',', ' ') . ' ' . $units[$unit];
 }

@@ -20,6 +20,8 @@ $genres = fetch_genres($pdo);
 $errors = [];
 
 // Valeurs actuelles du livre
+$currentBookFile = $book['original_filename'] ?? null;
+
 $formData = [
     'title'       => $book['title'],
     'author'      => $book['author'],
@@ -44,29 +46,40 @@ if ($isPost) {
     }
 
     if (empty($errors)) {
+        $newStoredFile = null;
         try {
+            $newStoredFile = store_book_upload($_FILES['book_file'] ?? null);
+            $fileData = $newStoredFile ?: [
+                'file_path' => $book['file_path'] ?? null,
+                'original_filename' => $book['original_filename'] ?? null,
+                'mime_type' => $book['mime_type'] ?? null,
+                'file_size' => $book['file_size'] ?? null,
+                'file_format' => $book['file_format'],
+            ];
+
             $stmt = $pdo->prepare(
                 'UPDATE books
-                 SET genre_id = ?, title = ?, author = ?, file_format = ?,
-                     status = ?, description = ?, is_favorite = ?
+                 SET genre_id = ?, title = ?, author = ?, file_format = ?, file_path = ?,
+                     original_filename = ?, mime_type = ?, file_size = ?, status = ?,
+                     description = ?, is_favorite = ?
                  WHERE id = ? AND user_id = ?'
             );
-
             $stmt->execute([
-                $data['genre_id'],
-                $data['title'],
-                $data['author'],
-                $data['file_format'],
-                $data['status'],
-                $data['description'],
-                $data['is_favorite'],
-                $bookId,
-                $userId,
+                $data['genre_id'], $data['title'], $data['author'], $fileData['file_format'],
+                $fileData['file_path'], $fileData['original_filename'], $fileData['mime_type'], $fileData['file_size'],
+                $data['status'], $data['description'], $data['is_favorite'], $bookId, $userId,
             ]);
 
+            if ($newStoredFile && !empty($book['file_path'])) {
+                delete_book_file($book['file_path']);
+            }
             set_flash('success', 'Le livre a été modifié avec succès.');
             redirect('/books/detail.php?id=' . $bookId);
-        } catch (PDOException $e) {
+        } catch (RuntimeException $e) {
+            if ($newStoredFile) delete_book_file($newStoredFile['file_path']);
+            $errors[] = $e->getMessage();
+        } catch (Throwable $e) {
+            if ($newStoredFile) delete_book_file($newStoredFile['file_path']);
             $errors[] = 'Une erreur est survenue lors de la modification du livre.';
         }
     }
