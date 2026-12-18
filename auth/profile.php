@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/book_helpers.php';
 
 $userId = (int) $_SESSION['user_id'];
 $errors = [];
@@ -14,6 +15,9 @@ if (!$user) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_is_valid()) {
+        $errors[] = 'Session expirée ou requête invalide. Veuillez réessayer.';
+    }
     $newUsername = trim($_POST['username'] ?? '');
     $newEmail = trim($_POST['email'] ?? '');
     $newPassword = $_POST['new_password'] ?? '';
@@ -27,6 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($newPassword !== '' && strlen($newPassword) < 6) {
         $errors[] = "Le nouveau mot de passe doit contenir au moins 6 caractères.";
     }
+    if (text_length($newUsername) > 100) $errors[] = "Le nom d'utilisateur ne doit pas dépasser 100 caractères.";
+    if (text_length($newEmail) > 150) $errors[] = "L'adresse e-mail ne doit pas dépasser 150 caractères.";
 
     if (empty($errors)) {
         $check = $pdo->prepare("SELECT id FROM users WHERE (username = ? OR email = ?) AND id != ?");
@@ -120,6 +126,7 @@ require_once __DIR__ . '/../includes/header.php';
             </p>
 
             <form method="post" style="margin-top: 20px;">
+                <?= csrf_field() ?>
                 <div class="form-group">
                     <label for="username" class="form-label">
                         Nom d'utilisateur

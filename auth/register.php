@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/book_helpers.php';
 
 if (!empty($_SESSION['user_id'])) {
     redirect('/auth/profile.php');
@@ -11,6 +11,7 @@ $username = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_is_valid()) $errors[] = 'Session expirée ou requête invalide. Veuillez réessayer.';
     $username = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -19,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || strlen($username) < 3) {
         $errors[] = "Le nom d'utilisateur doit contenir au moins 3 caractères.";
     }
+    if (text_length($username) > 100) $errors[] = "Le nom d'utilisateur ne doit pas dépasser 100 caractères.";
+    if (text_length($email) > 150) $errors[] = "L'adresse e-mail ne doit pas dépasser 150 caractères.";
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $errors[] = "L'adresse e-mail n'est pas valide.";
     }
@@ -79,6 +82,7 @@ $flash = get_flash();
             <?php endif; ?>
 
             <form method="post">
+                <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label">Nom d'utilisateur</label>
                     <input type="text" name="username" class="form-control" value="<?= e($username) ?>" required>

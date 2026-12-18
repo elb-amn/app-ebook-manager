@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/book_helpers.php';
 
 if (!empty($_SESSION['user_id'])) {
     redirect('/auth/profile.php');
@@ -10,6 +10,7 @@ $error = '';
 $username = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_is_valid()) $error = 'Session expirée ou requête invalide. Veuillez réessayer.';
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
@@ -17,13 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt->execute([$username, $username]);
     $user = $stmt->fetch();
 
-    if ($user && password_verify($password, $user['password'])) {
+    if (!$error && $user && password_verify($password, $user['password'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
         $_SESSION['username'] = $user['username'];
         set_flash('success', 'Connexion réussie !');
         redirect('/index.php');
-    } else {
+    } elseif (!$error) {
         $error = "Identifiants incorrects.";
     }
 }
@@ -52,6 +53,7 @@ $flash = get_flash();
             <?php endif; ?>
 
             <form method="post">
+                <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label">Nom d'utilisateur ou e-mail</label>
                     <input type="text" name="username" class="form-control" value="<?= e($username) ?>" required>

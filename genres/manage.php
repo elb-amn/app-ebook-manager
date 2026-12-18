@@ -3,11 +3,15 @@
 $pageTitle = 'Gestion des genres - E-Book Manager';
 
 require_once __DIR__ . '/../includes/auth_check.php';
+require_once __DIR__ . '/../includes/book_helpers.php';
 require_once __DIR__ . '/../config/database.php';
 
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!csrf_is_valid()) {
+        $errors[] = 'Session expirée ou requête invalide. Veuillez réessayer.';
+    }
     $action = $_POST['action'] ?? '';
 
     if ($action === 'add') {
@@ -16,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($nom === '') {
             $errors[] = 'Le nom du genre est obligatoire.';
+        } elseif (text_length($nom) > 100) {
+            $errors[] = 'Le nom du genre ne doit pas dépasser 100 caractères.';
         }
 
         if (!preg_match('/^#[0-9A-Fa-f]{6}$/', $couleur)) {
@@ -42,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    if ($action === 'delete') {
+    if ($action === 'delete' && empty($errors)) {
         $genreId = (int) ($_POST['genre_id'] ?? 0);
 
         if ($genreId > 0) {
@@ -108,6 +114,7 @@ require_once __DIR__ . '/../includes/header.php';
             </p>
 
             <form method="post" style="margin-top: 20px;">
+                <?= csrf_field() ?>
                 <input type="hidden" name="action" value="add">
 
                 <div class="form-group">
@@ -194,6 +201,7 @@ require_once __DIR__ . '/../includes/header.php';
                                             method="post"
                                             data-confirm="Voulez-vous supprimer ce genre ?"
                                         >
+                                            <?= csrf_field() ?>
                                             <input
                                                 type="hidden"
                                                 name="action"
