@@ -34,29 +34,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
+        $storedFile = null;
         try {
+            $storedFile = store_book_upload($_FILES['book_file'] ?? null);
+            if ($storedFile !== null) {
+                $data['file_format'] = $storedFile['file_format'];
+            }
+
             $stmt = $pdo->prepare(
                 'INSERT INTO books
-                    (user_id, genre_id, title, author, file_format, status, description, is_favorite)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+                    (user_id, genre_id, title, author, file_format, file_path, original_filename, mime_type, file_size, status, description, is_favorite)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
-
             $stmt->execute([
-                $userId,
-                $data['genre_id'],
-                $data['title'],
-                $data['author'],
-                $data['file_format'],
-                $data['status'],
-                $data['description'],
-                $data['is_favorite'],
+                $userId, $data['genre_id'], $data['title'], $data['author'], $data['file_format'],
+                $storedFile['file_path'] ?? null,
+                $storedFile['original_filename'] ?? null,
+                $storedFile['mime_type'] ?? null,
+                $storedFile['file_size'] ?? null,
+                $data['status'], $data['description'], $data['is_favorite'],
             ]);
 
             $newId = (int) $pdo->lastInsertId();
-
             set_flash('success', 'Le livre a été ajouté avec succès.');
             redirect('/books/detail.php?id=' . $newId);
-        } catch (PDOException $e) {
+        } catch (RuntimeException $e) {
+            if ($storedFile) delete_book_file($storedFile['file_path']);
+            $errors[] = $e->getMessage();
+        } catch (Throwable $e) {
+            if ($storedFile) delete_book_file($storedFile['file_path']);
             $errors[] = "Une erreur est survenue lors de l'enregistrement du livre.";
         }
     }

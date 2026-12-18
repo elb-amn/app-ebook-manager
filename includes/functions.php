@@ -3,15 +3,21 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// Détecter automatiquement le chemin du projet dans le serveur local.
+// Détecter le dossier racine du projet, même si son nom change
+// (app-ebook-manager, application-ebook-manager, etc.).
 if (!defined('BASE_URL')) {
-    $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-    $projectMarker = '/app-ebook-manager';
-    $projectPosition = strpos($scriptPath, $projectMarker);
+    $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $scriptDirectory = rtrim(str_replace('\\', '/', dirname($scriptPath)), '/');
+    $lastDirectory = basename($scriptDirectory);
+    $moduleDirectories = ['books', 'auth', 'genres'];
 
-    $baseUrl = $projectPosition === false
-        ? $projectMarker
-        : substr($scriptPath, 0, $projectPosition) . $projectMarker;
+    $baseUrl = in_array($lastDirectory, $moduleDirectories, true)
+        ? dirname($scriptDirectory)
+        : $scriptDirectory;
+
+    if ($baseUrl === '.' || $baseUrl === '/') {
+        $baseUrl = '';
+    }
 
     define('BASE_URL', rtrim($baseUrl, '/'));
 }

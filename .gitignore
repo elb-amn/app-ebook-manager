@@ -26,3 +26,7 @@ Desktop.ini
 # Fichiers uploadés par les utilisateurs
 /uploads/*
 !/uploads/.gitkeep
+# Fichiers personnels importés dans la bibliothèque
+/uploads/books/*
+!/uploads/books/.htaccess
+!/uploads/books/.gitkeep

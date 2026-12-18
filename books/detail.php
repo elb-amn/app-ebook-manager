@@ -99,6 +99,14 @@ require_once __DIR__ . '/../includes/header.php';
                     <dt>Format</dt>
                     <dd><?= e(book_format_label($book['file_format'])) ?></dd>
                 </div>
+                <div>
+                    <dt>Fichier</dt>
+                    <dd><?= !empty($book['file_path']) ? e($book['original_filename'] ?? 'Livre importé') : 'Aucun fichier importé' ?></dd>
+                </div>
+                <div>
+                    <dt>Taille</dt>
+                    <dd><?= !empty($book['file_size']) ? e(book_file_size_label((int) $book['file_size'])) : '—' ?></dd>
+                </div>
 
                 <div>
                     <dt>Favori</dt>
@@ -115,6 +123,18 @@ require_once __DIR__ . '/../includes/header.php';
                     <dd><?= e(format_date($book['updated_at'])) ?></dd>
                 </div>
             </dl>
+
+            <?php if (!empty($book['file_path'])): ?>
+                <div class="form-actions" style="margin-top: 20px;">
+                    <?php if (in_array($book['file_format'], ['PDF', 'EPUB', 'TXT'], true)): ?>
+                        <a href="reader.php?id=<?= (int) $book['id'] ?>" class="btn btn-primary">📖 Lire le livre</a>
+                    <?php endif; ?>
+                    <a href="download.php?id=<?= (int) $book['id'] ?>" class="btn btn-secondary">⬇ Télécharger</a>
+                </div>
+                <?php if ($book['file_format'] === 'MOBI'): ?>
+                    <p class="page-subtitle">Le format MOBI n'est pas pris en charge nativement par les navigateurs. Téléchargez le fichier pour le lire avec une application compatible.</p>
+                <?php endif; ?>
+            <?php endif; ?>
 
             <h2 style="margin-top: 24px;">Description</h2>
             <?php if (!empty($book['description'])): ?>
