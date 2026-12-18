@@ -27,6 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('reader-progress-text').textContent = 'Page ' + currentPage + ' sur ' + pdf.numPages;
         document.getElementById('reader-progress-percent').textContent = percent + '%';
         localStorage.setItem(readerKey, currentPage);
+        document.querySelectorAll('.pdf-thumbnail').forEach(thumbnail => {
+            thumbnail.classList.toggle('active', Number(thumbnail.dataset.page) === currentPage);
+        });
     };
     const showToolbar = () => {
         toolbar.classList.remove('is-hidden');
@@ -79,6 +82,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const renderDocument = async () => {
         pages.replaceChildren();
         thumbs.replaceChildren();
+
+        // Les miniatures sont toujours créées dans l'ordre naturel des pages.
+        for (let number = 1; number <= pdf.numPages; number++) {
+            const thumbnail = document.createElement('button');
+            thumbnail.type = 'button';
+            thumbnail.className = 'pdf-thumbnail';
+            thumbnail.dataset.page = number;
+            thumbnail.textContent = 'Page ' + number;
+            thumbnail.addEventListener('click', () => goTo(number));
+            thumbs.appendChild(thumbnail);
+        }
+
         await renderPage(currentPage);
         loading.hidden = true;
         updateProgress();
@@ -89,14 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
             if (number === currentPage) continue;
             await new Promise(requestAnimationFrame);
             await renderPage(number);
-        }
-        for (let number = 1; number <= pdf.numPages; number++) {
-            const thumbnail = document.createElement('button');
-            thumbnail.type = 'button';
-            thumbnail.className = 'pdf-thumbnail';
-            thumbnail.textContent = 'Page ' + number;
-            thumbnail.addEventListener('click', () => goTo(number));
-            thumbs.appendChild(thumbnail);
         }
     };
     const openReader = async () => {
@@ -122,6 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         overlay.classList.remove('is-open', 'thumbs-open');
         overlay.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        stage.style.marginLeft = '';
         if (document.fullscreenElement) document.exitFullscreen?.();
     };
     document.getElementById('open-reader')?.addEventListener('click', openReader);
@@ -130,7 +138,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('zoom-in')?.addEventListener('click', async () => { scale = Math.min(2.4, scale + .15); if(pdf) await renderDocument(); zoomLabel.textContent = Math.round(scale * 100) + '%'; showToolbar(); });
     document.getElementById('zoom-out')?.addEventListener('click', async () => { scale = Math.max(.55, scale - .15); if(pdf) await renderDocument(); zoomLabel.textContent = Math.round(scale * 100) + '%'; showToolbar(); });
     document.getElementById('fit-width')?.addEventListener('click', async () => { scale = 1; if(pdf) await renderDocument(); zoomLabel.textContent = '100%'; showToolbar(); });
-    document.getElementById('toggle-thumbnails')?.addEventListener('click', () => overlay.classList.toggle('thumbs-open'));
+    document.getElementById('toggle-thumbnails')?.addEventListener('click', () => {
+        const opened = overlay.classList.toggle('thumbs-open');
+        stage.style.marginLeft = opened && window.innerWidth > 520 ? '190px' : '';
+        showToolbar();
+    });
     document.getElementById('toggle-reader-theme')?.addEventListener('click', () => {
         const themes = ['light', 'sepia', 'dark'];
         const current = overlay.dataset.readerTheme || 'light';
