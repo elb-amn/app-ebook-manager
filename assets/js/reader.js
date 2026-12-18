@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const readerKey = 'ebook-reader-page-' + root.dataset.bookId;
     let pdf = null, currentPage = Number(localStorage.getItem(readerKey) || 1), scale = 1, toolbarTimer;
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = (window.BASE_URL || '') + '/assets/vendor/pdfjs/pdf.worker.min.js';
 
     const clampPage = page => Math.max(1, Math.min(pdf?.numPages || 1, Number(page) || 1));
     const updateProgress = () => {

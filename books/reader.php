@@ -107,7 +107,8 @@ $readerFileUrl = 'download.php?id=' . (int) $bookId;
     <?php endif; ?>
 </section>
 <?php if ($book['file_format'] === 'PDF'): ?>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>window.BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
+<script src="<?= e(BASE_URL) ?>/assets/vendor/pdfjs/pdf.min.js"></script>
 <script>window.PDF_READER_URL = <?= json_encode($readerFileUrl) ?>;</script>
 <script src="<?= e(BASE_URL) ?>/assets/js/reader.js"></script>
 <?php endif; ?>
