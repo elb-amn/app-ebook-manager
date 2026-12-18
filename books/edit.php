@@ -126,6 +126,20 @@ require_once __DIR__ . '/../includes/header.php';
 
     <div class="card form-card">
         <?php require __DIR__ . '/../includes/book_form.php'; ?>
+
+        <div class="edit-danger-zone">
+            <p class="form-help">Cette action supprimera définitivement ce livre de votre bibliothèque.</p>
+            <form
+                method="post"
+                action="<?= e(BASE_URL . '/books/delete.php') ?>"
+                class="inline-form"
+                data-confirm="Voulez-vous vraiment supprimer « <?= e($book['title']) ?> » ?"
+            >
+                <?= csrf_field() ?>
+                <input type="hidden" name="book_id" value="<?= (int) $bookId ?>">
+                <button type="submit" class="btn btn-danger">Supprimer ce livre</button>
+            </form>
+        </div>
     </div>
 </section>
 

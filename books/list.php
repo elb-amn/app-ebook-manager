@@ -375,6 +375,15 @@ require_once __DIR__ . '/../includes/header.php';
 
                                 <td>
                                     <div class="row-actions">
+                                        <?php if (!empty($book['file_path']) && in_array($book['file_format'], ['PDF', 'EPUB', 'TXT'], true)): ?>
+                                            <a
+                                                href="reader.php?id=<?= (int) $book['id'] ?>"
+                                                class="btn btn-primary btn-sm"
+                                            >
+                                                Lire
+                                            </a>
+                                        <?php endif; ?>
+
                                         <a
                                             href="detail.php?id=<?= (int) $book['id'] ?>"
                                             class="btn btn-secondary btn-sm"
@@ -389,19 +398,6 @@ require_once __DIR__ . '/../includes/header.php';
                                             Modifier
                                         </a>
 
-                                        <form
-                                            method="post"
-                                            action="<?= e(BASE_URL . '/books/delete.php') ?>"
-                                            class="inline-form"
-                                            data-confirm="Voulez-vous vraiment supprimer « <?= e($book['title']) ?> » ?"
-                                        >
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="book_id" value="<?= (int) $book['id'] ?>">
-
-                                            <button type="submit" class="btn btn-danger btn-sm">
-                                                Supprimer
-                                            </button>
-                                        </form>
                                     </div>
                                 </td>
                             </tr>
