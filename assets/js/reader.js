@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const zoomLabel = document.getElementById('pdf-zoom-label');
     const progress = document.getElementById('pdf-reader-progress');
     const readerKey = 'ebook-reader-page-' + root.dataset.bookId;
-    let pdf = null, currentPage = Number(localStorage.getItem(readerKey) || 1), scale = 1, toolbarTimer;
+    let pdf = null, currentPage = Number(localStorage.getItem(readerKey) || 1), scale = 2.05, toolbarTimer;
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = (window.BASE_URL || '') + '/assets/vendor/pdfjs/pdf.worker.min.js';
 
@@ -114,9 +114,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = 'hidden';
         if (!pdf) {
             try {
-                scale = 1;
-                zoomLabel.textContent = '100%';
+                scale = 2.05;
+                zoomLabel.textContent = '205%';
                 pdf = await pdfjsLib.getDocument(window.PDF_READER_URL).promise;
+                currentPage = clampPage(currentPage);
                 pageCount.textContent = pdf.numPages;
                 await renderPreview();
                 await renderDocument();

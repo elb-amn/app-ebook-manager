@@ -29,6 +29,7 @@ $readerFileUrl = 'download.php?id=' . (int) $bookId;
 ?>
 <?php require_once __DIR__ . '/../includes/header.php'; ?>
 <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/reader.css">
+<style>.pdf-loading[hidden]{display:none!important}</style>
 
 <section class="container reader-page" data-reader-format="<?= e($book['file_format']) ?>" data-book-id="<?= (int) $bookId ?>">
     <div class="reader-hero">
