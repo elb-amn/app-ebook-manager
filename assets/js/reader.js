@@ -94,8 +94,10 @@ document.addEventListener('DOMContentLoaded', () => {
             thumbs.appendChild(thumbnail);
         }
 
-        await renderPage(currentPage);
         loading.hidden = true;
+        loading.style.display = 'none';
+        stage.scrollTop = 0;
+        await renderPage(currentPage);
         updateProgress();
 
         // Afficher immédiatement la page courante, puis préparer les autres
