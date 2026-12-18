@@ -1,5 +1,20 @@
 
 document.addEventListener('DOMContentLoaded', () => {
+    const header = document.querySelector('.site-header');
+    const syncHeader = () => header?.classList.toggle('scrolled', window.scrollY > 12);
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, { passive: true });
+
+    document.querySelectorAll('.stat-card strong').forEach((counter) => {
+        const target = Number(counter.textContent) || 0;
+        const start = performance.now();
+        const tick = (now) => {
+            const progress = Math.min((now - start) / 700, 1);
+            counter.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
+            if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    });
     // Fermeture automatique des messages après quelques secondes
     const alerts = document.querySelectorAll('.alert');
 

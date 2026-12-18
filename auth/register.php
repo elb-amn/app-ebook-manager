@@ -59,9 +59,9 @@ $flash = get_flash();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inscription - EBook Manager</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/style.css">
 </head>
-<body class="bg-light">
+<body style="display:grid;place-items:center;padding:32px 0;">
 <div class="container mt-5" style="max-width: 460px;">
     <div class="card shadow-sm">
         <div class="card-body p-4">
@@ -99,10 +99,10 @@ $flash = get_flash();
                     <label class="form-label">Confirmer le mot de passe</label>
                     <input type="password" name="confirm_password" class="form-control" required>
                 </div>
-                <button type="submit" class="btn btn-primary w-100">S'inscrire</button>
+                <button type="submit" class="btn btn-primary" style="width:100%;">S'inscrire</button>
             </form>
-            <p class="text-center mt-3 mb-0 small">
-                Déjà un compte ? <a href="login.php">Se connecter</a>
+            <p style="text-align:center;margin-top:20px;font-size:.88rem;">
+                Déjà un compte ? <a href="login.php" style="color:var(--terra);font-weight:700;">Se connecter</a>
             </p>
         </div>
     </div>
